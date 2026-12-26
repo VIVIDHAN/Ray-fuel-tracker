@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" id="metaTheme" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Ray Fuel" />
+  <script>
+    (function(){
+      try {
+        var p = new URLSearchParams(location.search).get('theme');
+        var pref = p || localStorage.getItem('rayfuel_theme_v1') || 'auto';
+        var isDark = pref === 'dark' || (pref === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (isDark) {
+          document.documentElement.classList.add('dark');
+          document.getElementById('metaTheme').setAttribute('content', '#18181B');
+        }
+      } catch(e){}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23EA4632'/%3E%3Cpath d='M50 22l18 18a25 25 0 1 1-36 0z' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23EA4632'/%3E%3Cpath d='M50 22l18 18a25 25 0 1 1-36 0z' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <title>Ray Fuel</title>
+  <style>
+    :root {
+      --coral: #EA4632;
+      --coral-warm: #FF7A2F;
+      --charcoal: #2A2A2A;
+      --stone: #F3F0EE;
+      --white: #FFFFFF;
+      --muted: #847F7C;
+      --hairline: rgba(42, 42, 42, 0.07);
+      --track: rgba(42, 42, 42, 0.11);
+      --tabbar-bg: rgba(255, 255, 255, 0.96);
+      --handle: #d6d2cf;
+      --green: #159947;
+      --amber: #D97706;
+      --red: #EA4632;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --safe-top: env(safe-area-inset-top, 12px);
+      --safe-bottom: env(safe-area-inset-bottom, 12px);
+    }
+    html.dark {
+      --coral: #FF5A45;
+      --coral-warm: #FF8743;
+      --charcoal: #F4F4F5;
+      --stone: #0B0B0E;
+      --white: #1C1C22;
+      --muted: #A1A1AA;
+      --hairline: rgba(255, 255, 255, 0.09);
+      --track: rgba(255, 255, 255, 0.16);
+      --tabbar-bg: rgba(24, 24, 30, 0.96);
+      --handle: #3F3F46;
+      --green: #22C55E;
+      --amber: #F59E0B;
+      --red: #FF5A45;
+    }
+    html.dark body, html.dark { color-scheme: dark; background: #0B0B0E; }
+    html.dark .top-zone { background: #18181E; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
+    html.dark .sheet-surface { background: #0B0B0E; }
+    html.dark .icon-sq-btn, html.dark .pill-cta.soft {
+      background: #2A2A33; color: #F4F4F5; border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    html.dark .prod-card, html.dark .perf-card, html.dark .act-card, html.dark .card,
+    html.dark .bento, html.dark .ledger-card, html.dark .preview, html.dark .pill-badge,
+    html.dark .seg, html.dark .search-box, html.dark .fchip {
+      background: #1D1D24;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+    html.dark .prod-visual, html.dark .act-badge, html.dark .bento-ico, html.dark .cmp-box,
+    html.dark .chip, html.dark .tiny-btn, html.dark .field input[type="number"], html.dark .field input[type="text"] {
+      background: #111116;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    html.dark .pill-cta.dark, html.dark .btn-primary, html.dark .seg button.active, html.dark .fchip.active {
+      background: #F4F4F5; color: #0B0B0E; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+    }
+    html.dark .chart-tip, html.dark .toast { background: #2B2B35; color: #F4F4F5; border: 1px solid rgba(255, 255, 255, 0.1); }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; max-width: 100%; overflow-x: hidden;
+      overscroll-behavior-y: contain;
+      background: var(--stone); color: var(--charcoal);
+      font-family: "Nunito", -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Text", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    body { padding-bottom: calc(84px + var(--safe-bottom)); min-height: 100vh; }
+    button, input { font-family: inherit; }
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* Minimal Warm Splash */
+    .splash {
+      position: fixed; inset: 0; z-index: 120;
+      background: var(--white); color: var(--charcoal);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+      transition: opacity 0.45s var(--spring), transform 0.45s var(--spring);
+    }
+    .splash.hide { opacity: 0; transform: scale(1.03); pointer-events: none; }
+    .splash-icon {
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      animation: breathe 1.8s ease-in-out infinite;
+    }
+    .splash-word {
+      font-size: 28px; font-weight: 900; letter-spacing: -0.035em;
+      background: linear-gradient(125deg, var(--coral-warm) 0%, var(--coral) 100%);
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    @keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+    .splash-bar { width: 112px; height: 4px; border-radius: 999px; background: var(--stone); overflow: hidden; }
+    .splash-bar::after {
+      content: ""; display: block; width: 46%; height: 100%;
+      background: var(--coral); border-radius: 999px; animation: sLoad 0.9s ease-in-out infinite;
+    }
+    @keyframes sLoad { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
+
+    .shell {
+      width: 100%; max-width: 440px; margin: 0 auto; min-height: 100vh;
+      background: var(--white); display: flex; flex-direction: column; overflow-x: hidden;
+    }
+
+    /* White Top Bar + Action Strip (Snack Club style) */
+    .top-zone {
+      background: var(--white);
+      padding: max(22px, calc(12px + var(--safe-top))) 18px 18px;
+      position: sticky; top: 0; z-index: 30;
+    }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-title {
+      font-size: 26px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.05;
+      background: linear-gradient(125deg, var(--coral-warm) 0%, var(--coral) 100%);
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .sync-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 9px; border-radius: 999px; background: var(--stone);
+      font-size: 11px; font-weight: 700; color: var(--muted);
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+    .dot.off { background: var(--red); }
+
+    .icon-sq-btn {
+      width: 42px; height: 42px; border-radius: 14px;
+      border: none; background: var(--stone); color: var(--charcoal);
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+      transition: transform 0.15s var(--spring), background 0.15s;
+    }
+    .icon-sq-btn:active { transform: scale(0.93); }
+    .icon-sq-btn:disabled { opacity: 0.45; }
+    .spinning { animation: spin 0.7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .pill-cta {
+      min-height: 46px; border-radius: 14px; border: none;
+      font-size: 14px; font-weight: 800; letter-spacing: -0.01em; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      transition: transform 0.15s var(--spring);
+    }
+    .pill-cta:active { transform: scale(0.97); }
+    .pill-cta.dark {
+      background: var(--charcoal); color: var(--white);
+      box-shadow: 0 8px 18px rgba(42, 42, 42, 0.16);
+    }
+    .pill-cta.soft {
+      background: var(--stone); color: var(--charcoal);
+    }
+
+    /* Pull to Refresh */
+    .ptr {
+      height: 0; overflow: hidden; opacity: 0; background: var(--white);
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      font-size: 12px; font-weight: 700; color: var(--muted);
+      transition: height 0.25s var(--spring), opacity 0.2s;
+    }
+    .ptr.pulling, .ptr.refreshing { opacity: 1; }
+    .ptr.refreshing { height: 34px; }
+
+    /* Warm Stone Sheet (#F3F0EE with 28px top radius) */
+    .sheet-surface {
+      flex: 1;
+      background: var(--stone);
+      border-radius: 28px 28px 0 0;
+      padding: 20px 18px 24px;
+    }
+    .pane { display: none; animation: paneIn 0.25s var(--spring); }
+    .pane.active { display: block; }
+    @keyframes paneIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .trip-bar {
+      display: none; align-items: center; justify-content: space-between;
+      background: var(--white); border: 1.5px solid var(--coral); border-radius: 16px;
+      padding: 11px 14px; margin-bottom: 16px; font-size: 13px; font-weight: 800;
+    }
+    .trip-bar.show { display: flex; }
+
+    /* Section Header */
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .sec-title { margin: 0; font-size: 21px; font-weight: 900; letter-spacing: -0.025em; color: var(--charcoal); }
+    .see-all {
+      background: none; border: none; padding: 4px 2px;
+      font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 3px;
+    }
+
+    /* 2-Column Hero Cards (My Products layout) */
+    .hero-2col {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px; margin-bottom: 20px;
+    }
+    .prod-card {
+      background: var(--white); border-radius: 22px; padding: 10px 10px 14px;
+      box-shadow: 0 3px 14px rgba(42, 42, 42, 0.04);
+      display: flex; flex-direction: column;
+    }
+    .prod-visual {
+      background: var(--stone); border-radius: 16px; height: 84px;
+      padding: 12px; display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; overflow: hidden; margin-bottom: 11px;
+    }
+    .pv-top { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 800; color: var(--muted); }
+    .gauge-track {
+      height: 10px; border-radius: 999px; background: var(--track);
+      position: relative; overflow: hidden;
+    }
+    .gauge-fill {
+      height: 100%; width: 0%; border-radius: 999px;
+      background: #EA4632;
+      transition: background 0.28s ease;
+    }
+    .gauge-fill.warn { background: #F59E0B; }
+    .gauge-fill.ok { background: linear-gradient(90deg, #16A34A, #22C55E); }
+    .gauge-reserve { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--coral); z-index: 2; }
+    .pv-ends { display: flex; justify-content: space-between; font-size: 10px; font-weight: 700; color: var(--muted); }
+
+    .prod-name { font-size: 14px; font-weight: 800; color: var(--charcoal); line-height: 1.25; padding: 0 4px; }
+    .prod-val { font-size: 23px; font-weight: 900; letter-spacing: -0.03em; color: var(--charcoal); margin-top: 3px; padding: 0 4px; }
+    .prod-val.green { color: var(--green); }
+    .prod-val.warn { color: var(--amber); }
+    .prod-val.low { color: var(--coral); }
+    .prod-sub { font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 2px; padding: 0 4px; }
+
+    /* Performance Bar Chart Card (Snack Club Right Screen) */
+    .perf-card {
+      background: var(--white); border-radius: 22px; padding: 16px 16px 14px;
+      box-shadow: 0 3px 14px rgba(42, 42, 42, 0.04);
+      margin-bottom: 20px; position: relative;
+    }
+    .chart-tip {
+      display: none; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--charcoal); color: var(--white); border-radius: 12px;
+      padding: 8px 12px; margin-bottom: 10px; font-size: 11px; font-weight: 800;
+      animation: paneIn 0.18s var(--spring);
+    }
+    .chart-tip.show { display: flex; }
+    .low-pill {
+      display: none; align-items: center; justify-content: space-between; gap: 10px;
+      background: rgba(234, 70, 50, 0.1); border: 1px solid rgba(234, 70, 50, 0.25);
+      color: var(--coral); border-radius: 16px; padding: 10px 13px; margin-bottom: 16px;
+      font-size: 12px; font-weight: 800;
+    }
+    .low-pill.show { display: flex; }
+    .bunk-link {
+      background: var(--coral); color: var(--white); text-decoration: none;
+      padding: 6px 11px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .cmp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .cmp-box { background: var(--stone); border-radius: 14px; padding: 10px; }
+    .cmp-lbl { font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+    .cmp-val { font-size: 15px; font-weight: 900; color: var(--charcoal); margin-top: 3px; }
+    .cmp-diff { font-size: 10px; font-weight: 800; margin-top: 2px; }
+    .cmp-diff.up { color: var(--coral); }
+    .cmp-diff.down { color: var(--green); }
+    .care-pill {
+      padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap;
+    }
+    .care-pill.ok { background: rgba(21, 153, 71, 0.12); color: var(--green); }
+    .care-pill.warn { background: rgba(217, 119, 6, 0.14); color: var(--amber); }
+    .care-pill.bad { background: rgba(234, 70, 50, 0.14); color: var(--coral); }
+    .chart-wrap { width: 100%; height: 148px; }
+    .chart-wrap canvas { width: 100%; height: 100%; display: block; cursor: pointer; }
+
+    /* Last Activity Stacked White Cards */
+    .act-stack { display: grid; gap: 10px; margin-bottom: 8px; }
+    .act-card {
+      background: var(--white); border-radius: 18px; padding: 13px 14px;
+      box-shadow: 0 2px 10px rgba(42, 42, 42, 0.03);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .act-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .act-badge {
+      width: 42px; height: 42px; border-radius: 13px; flex-shrink: 0;
+      background: var(--stone); color: var(--charcoal);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .act-badge.up { color: var(--green); }
+    .act-badge.down { color: var(--coral); }
+    .act-title { font-size: 15px; font-weight: 800; color: var(--charcoal); letter-spacing: -0.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .act-sub { font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .act-right { text-align: right; flex-shrink: 0; }
+    .act-val { font-size: 15px; font-weight: 900; }
+    .act-val.up { color: var(--green); }
+    .act-val.down { color: var(--coral); }
+    .act-time { font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+
+    /* Clean White Cards for Secondary Tabs */
+    .card {
+      background: var(--white); border-radius: 22px; padding: 18px;
+      box-shadow: 0 3px 14px rgba(42, 42, 42, 0.04);
+      margin-bottom: 14px;
+    }
+    .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .card-title { margin: 0; font-size: 18px; font-weight: 900; letter-spacing: -0.02em; }
+    .card-sub { font-size: 12px; color: var(--muted); font-weight: 700; }
+
+    .bento-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; margin-bottom: 18px; }
+    .bento {
+      background: var(--white); border-radius: 20px; padding: 14px 15px;
+      box-shadow: 0 3px 12px rgba(42, 42, 42, 0.035);
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .bento-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .bento-ico {
+      width: 30px; height: 30px; border-radius: 10px;
+      background: var(--stone); color: var(--charcoal);
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .bento-lbl { font-size: 12px; color: var(--muted); font-weight: 800; }
+    .bento-val { font-size: 20px; font-weight: 900; letter-spacing: -0.025em; margin-top: 8px; color: var(--charcoal); }
+    .bento-sub { font-size: 11px; color: var(--muted); font-weight: 700; margin-top: 3px; }
+
+    .filter-row { display: flex; gap: 7px; margin-bottom: 12px; }
+    .fchip {
+      padding: 6px 13px; border-radius: 999px; border: none;
+      background: var(--white); color: var(--muted); font-size: 12px; font-weight: 800;
+      cursor: pointer; box-shadow: 0 2px 8px rgba(42, 42, 42, 0.03);
+      transition: background 0.15s, color 0.15s;
+    }
+    .fchip.active { background: var(--charcoal); color: var(--white); }
+
+    .ledger-stack { display: grid; gap: 10px; margin-bottom: 18px; }
+    .ledger-card {
+      background: var(--white); border-radius: 18px; padding: 13px 14px;
+      box-shadow: 0 2px 10px rgba(42, 42, 42, 0.03);
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    }
+    .ledger-left { display: flex; align-items: flex-start; gap: 11px; min-width: 0; flex: 1; }
+    .ledger-left .act-sub { white-space: normal; word-break: break-word; line-height: 1.35; }
+    .ledger-right { text-align: right; flex-shrink: 0; }
+
+    .chips { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 12px; }
+    .chip {
+      padding: 7px 13px; border-radius: 999px; border: none;
+      background: var(--stone); color: var(--charcoal); font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .chip:active { background: var(--charcoal); color: var(--white); }
+
+    .reach-res {
+      margin-top: 10px; padding: 11px 13px; border-radius: 14px;
+      font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: space-between;
+    }
+    .reach-res.ok { background: rgba(21, 153, 71, 0.1); color: var(--green); }
+    .reach-res.warn { background: rgba(234, 70, 50, 0.12); color: var(--coral); }
+
+    /* Forms */
+    .seg {
+      display: grid; grid-template-columns: 1fr 1fr; padding: 5px;
+      background: var(--white); border-radius: 16px; margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(42, 42, 42, 0.035);
+    }
+    .seg button { min-height: 40px; border: none; border-radius: 12px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 800; cursor: pointer; transition: 0.15s; }
+    .seg button.active { background: var(--charcoal); color: var(--white); box-shadow: 0 4px 10px rgba(42, 42, 42, 0.14); }
+    .field { margin-bottom: 14px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label { display: block; font-size: 12px; font-weight: 800; color: var(--muted); margin-bottom: 6px; }
+    .field input[type="number"], .field input[type="text"] {
+      width: 100%; min-height: 48px; background: var(--stone); border: 1.5px solid transparent;
+      border-radius: 14px; padding: 12px 14px; font-size: 16px; font-weight: 800; color: var(--charcoal); outline: none;
+    }
+    .field input:focus { background: var(--white); border-color: var(--charcoal); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .preview {
+      background: var(--white); border-radius: 18px; padding: 14px 16px; margin-bottom: 14px;
+      font-size: 12px; font-weight: 700; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px;
+      box-shadow: 0 2px 10px rgba(42, 42, 42, 0.03);
+    }
+    .btn { width: 100%; min-height: 52px; border-radius: 16px; border: none; font-size: 15px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+    .btn-primary { background: var(--charcoal); color: var(--white); box-shadow: 0 8px 18px rgba(42, 42, 42, 0.14); }
+    .btn-primary:disabled { opacity: 0.4; box-shadow: none; }
+    .btn-secondary { background: var(--stone); color: var(--charcoal); }
+    .btn-danger { background: var(--coral); color: var(--white); }
+    .pill-badge {
+      padding: 5px 11px; border-radius: 999px; background: var(--white);
+      color: var(--muted); font-size: 12px; font-weight: 800;
+      box-shadow: 0 2px 8px rgba(42, 42, 42, 0.035);
+    }
+
+    .tiny-btn { padding: 5px 10px; border-radius: 9px; border: none; background: var(--stone); color: var(--charcoal); font-size: 11px; font-weight: 800; cursor: pointer; }
+    .tiny-btn.del { color: var(--coral); }
+    .search-box { width: 100%; min-height: 42px; background: var(--stone); border: none; border-radius: 12px; padding: 10px 14px; font-size: 14px; font-weight: 700; color: var(--charcoal); outline: none; margin-bottom: 10px; }
+
+    .clean-list { display: grid; }
+    .clean-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 13px 0; border-bottom: 1px solid var(--hairline);
+    }
+    .clean-row > div:first-child { min-width: 0; flex: 1; }
+    .clean-row .act-sub { white-space: normal; word-break: break-word; }
+    .clean-row > div:last-child { flex-shrink: 0; }
+    .clean-row:first-child { padding-top: 2px; }
+    .clean-row:last-child { border-bottom: none; padding-bottom: 2px; }
+
+    /* Docked White Bottom Tab Bar (Snack Club style, Coral #EA4632 active) */
+    .tabbar {
+      position: fixed; bottom: 0; left: 0; right: 0; margin: 0 auto;
+      width: 100%; max-width: 440px; z-index: 40;
+      background: var(--tabbar-bg);
+      backdrop-filter: saturate(180%) blur(18px);
+      -webkit-backdrop-filter: saturate(180%) blur(18px);
+      border-top: 1px solid var(--hairline);
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      padding: 8px 8px calc(8px + var(--safe-bottom));
+    }
+    .tbtn {
+      background: transparent; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      font-size: 11px; font-weight: 800; cursor: pointer;
+      padding: 4px; border-radius: 12px;
+      transition: color 0.15s, transform 0.15s;
+    }
+    .tbtn:active { transform: scale(0.94); }
+    .tbtn.active { color: var(--coral); }
+
+    /* Bottom Sheets & Toast */
+    .sheet-bg { position: fixed; inset: 0; z-index: 90; background: rgba(42, 42, 42, 0.45); backdrop-filter: blur(4px); display: none; align-items: flex-end; justify-content: center; }
+    .sheet-bg.open { display: flex; }
+    .sheet { width: 100%; max-width: 440px; background: var(--white); border-radius: 26px 26px 0 0; padding: 12px 18px calc(22px + var(--safe-bottom)); animation: sheetUp 0.26s var(--spring); }
+    .sheet-handle { width: 38px; height: 4px; border-radius: 999px; background: var(--handle); margin: 0 auto 14px; }
+    @keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+    .toast {
+      position: fixed; top: calc(14px + var(--safe-top)); left: 50%; transform: translateX(-50%) translateY(-16px);
+      z-index: 110; background: var(--charcoal); color: var(--white); padding: 10px 18px; border-radius: 999px;
+      font-size: 13px; font-weight: 800; box-shadow: 0 12px 28px rgba(42, 42, 42, 0.22);
+      opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s var(--spring);
+      display: flex; align-items: center; gap: 7px; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+  <div id="splash" class="splash">
+    <div class="splash-icon">
+      <svg width="54" height="36" viewBox="0 0 54 36" fill="none">
+        <path d="M7 30 A20 20 0 0 1 47 30" stroke="var(--stone)" stroke-width="5" stroke-linecap="round"/>
+        <path d="M7 30 A20 20 0 0 1 39 14" stroke="var(--coral)" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="27" cy="29" r="3.5" fill="var(--charcoal)"/>
+        <line x1="27" y1="29" x2="38" y2="16" stroke="var(--charcoal)" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <span class="splash-word">Ray Fuel</span>
+    </div>
+    <div class="splash-bar"></div>
+  </div>
+
+  <div class="shell">
+    <!-- Clean White Top Zone -->
+    <div class="top-zone">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-title">Ray Fuel</span>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button id="themeBtn" class="icon-sq-btn" onclick="toggleTheme()" aria-label="Toggle theme">
+            <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+          <button id="refreshBtn" class="icon-sq-btn" onclick="loadState(true)" aria-label="Refresh">
+            <svg id="refreshIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="actions">
+        <button class="pill-cta dark" onclick="switchTab('log')">+ Log fuel</button>
+        <button id="tripBtn" class="pill-cta soft" onclick="onTripClick()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+          <span id="tripBtnText">Start trip</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="ptr" class="ptr">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><polyline points="19 12 12 19 5 12"/></svg>
+      <span id="ptrText">Pull to refresh</span>
+    </div>
+
+    <!-- Warm Stone #F3F0EE Sheet -->
+    <main class="sheet-surface">
+      <!-- HOME -->
+      <section id="pane-home" class="pane active">
+        <div id="tripBar" class="trip-bar"></div>
+        <div id="lowPill" class="low-pill"></div>
+
+        <div class="sec-head">
+          <h2 class="sec-title">Fuel status</h2>
+          <button class="see-all" onclick="switchTab('insights')">See all <span>&rsaquo;</span></button>
+        </div>
+
+        <div class="hero-2col">
+          <!-- Left Card: Petrol Left -->
+          <div class="prod-card">
+            <div class="prod-visual">
+              <div class="pv-top">
+                <span>Tank level</span>
+                <span class="num" id="gaugePct">0%</span>
+              </div>
+              <div class="gauge-track">
+                <div id="gaugeFill" class="gauge-fill"></div>
+                <div id="gaugeReserve" class="gauge-reserve" style="left: 6%;"></div>
+              </div>
+              <div class="pv-ends num">
+                <span>0L</span>
+                <span id="gaugeCap">5.0L</span>
+              </div>
+            </div>
+            <div class="prod-name">Petrol Left</div>
+            <div class="prod-val num" id="heroFuel">0.00 L</div>
+            <div class="prod-sub num" id="heroOdo">0.0 km odo</div>
+          </div>
+
+          <!-- Right Card: Safe Range -->
+          <div class="prod-card">
+            <div class="prod-visual">
+              <div class="pv-top">
+                <span>Usable range</span>
+                <span class="num" id="heroMilTag">0 km/L</span>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:center;height:42px;">
+                <svg width="92" height="44" viewBox="0 0 92 46" fill="none" style="overflow:visible;">
+                  <path d="M10 40 A36 36 0 0 1 82 40" stroke="var(--track)" stroke-width="6" stroke-linecap="round"/>
+                  <path id="rangeArc" d="M10 40 A36 36 0 0 1 82 40" stroke="#EA4632" stroke-width="6" stroke-linecap="round" stroke-dasharray="114" stroke-dashoffset="114" style="transition: stroke 0.28s ease;"/>
+                </svg>
+              </div>
+              <div class="pv-ends num">
+                <span>Safe</span>
+                <span id="heroTotal">Total 0 km</span>
+              </div>
+            </div>
+            <div class="prod-name">Safe Range</div>
+            <div class="prod-val green num" id="heroSafe">0 km</div>
+            <div class="prod-sub num" id="heroRateTag">₹113 / L</div>
+          </div>
+        </div>
+
+        <div class="sec-head">
+          <h2 class="sec-title">Performance</h2>
+          <span class="see-all" id="trendSub">Tap bar • v2.4</span>
+        </div>
+
+        <div class="perf-card">
+          <div id="chartTip" class="chart-tip num"></div>
+          <div class="chart-wrap"><canvas id="fuelChart"></canvas></div>
+        </div>
+
+        <div class="sec-head">
+          <h2 class="sec-title">Last activity</h2>
+          <button class="see-all" onclick="switchTab('insights')">See all <span>&rsaquo;</span></button>
+        </div>
+
+        <div id="recentList" class="act-stack"></div>
+      </section>
+
+      <!-- LOG -->
+      <section id="pane-log" class="pane">
+        <div class="sec-head">
+          <h2 class="sec-title">Log Entry</h2>
+          <span class="pill-badge num" id="lastOdoTag">Last: --</span>
+        </div>
+
+        <div class="seg">
+          <button id="mOdo" class="active" onclick="setMode('odo')">Odometer Ride</button>
+          <button id="mRefill" onclick="setMode('refill')">Petrol Refill</button>
+        </div>
+
+        <div class="card">
+          <div class="field">
+            <label for="inOdo">Dashboard Odometer (km)</label>
+            <input type="number" inputmode="decimal" step="0.1" id="inOdo" placeholder="e.g. 58875.0" oninput="updatePreview()" />
+            <div class="chips" style="margin-top:10px;margin-bottom:0;">
+              <button type="button" class="chip" onclick="bumpOdo(0)">Same</button>
+              <button type="button" class="chip" onclick="bumpOdo(0.5)">+0.5</button>
+              <button type="button" class="chip" onclick="bumpOdo(1)">+1 km</button>
+              <button type="button" class="chip" onclick="bumpOdo(2)">+2 km</button>
+              <button type="button" class="chip" onclick="bumpOdo(5)">+5 km</button>
+              <button type="button" class="chip" onclick="bumpOdo(10)">+10 km</button>
+            </div>
+          </div>
+
+          <div id="refillArea" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--hairline);">
+            <div class="chips">
+              <button type="button" class="chip" onclick="quickAmt(100)">₹100</button>
+              <button type="button" class="chip" onclick="quickAmt(150)">₹150</button>
+              <button type="button" class="chip" onclick="quickAmt(200)">₹200</button>
+              <button type="button" class="chip" onclick="quickAmt(300)">₹300</button>
+              <button type="button" class="chip" onclick="quickAmt(500)">₹500</button>
+            </div>
+            <div class="grid-2" style="margin-bottom:14px;">
+              <div class="field"><label for="inAmt">Amount (₹)</label><input type="number" inputmode="decimal" step="0.01" id="inAmt" placeholder="100" oninput="calcFromAmt()" /></div>
+              <div class="field"><label for="inRate">Rate (₹/L)</label><input type="number" inputmode="decimal" step="0.01" id="inRate" value="113" oninput="calcFromAmt()" /></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label for="inLit">Liters</label><input type="number" inputmode="decimal" step="0.001" id="inLit" placeholder="Auto" oninput="calcFromLit()" /></div>
+              <div class="field" style="display:flex;align-items:flex-end;">
+                <label style="display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:0 14px;background:var(--stone);border-radius:14px;margin:0;color:var(--charcoal);font-size:13px;font-weight:800;cursor:pointer;">
+                  <input type="checkbox" id="inFull" onchange="updatePreview()" /> Full Tank
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="field" style="margin-top:14px;">
+            <label for="inNote">Note (Optional)</label>
+            <input type="text" id="inNote" placeholder="e.g. College ride" />
+          </div>
+        </div>
+
+        <div id="previewBox" class="preview">
+          <span style="grid-column:1/-1;color:var(--muted);">Tap +1 / +5 km or enter odometer</span>
+        </div>
+
+        <button id="saveLogBtn" class="btn btn-primary" onclick="saveLog()">Save Entry</button>
+      </section>
+
+      <!-- INSIGHTS & LEDGER -->
+      <section id="pane-insights" class="pane">
+        <div class="sec-head">
+          <h2 class="sec-title">Overview</h2>
+          <span class="see-all" id="insRatePill">Live stats</span>
+        </div>
+
+        <div class="bento-grid">
+          <div class="bento">
+            <div class="bento-top">
+              <span class="bento-lbl">This Month</span>
+              <span class="bento-ico">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              </span>
+            </div>
+            <div class="bento-val num" id="statMonthSpent">₹0</div>
+            <div class="bento-sub num" id="statMonthSub">0 km • 0.0 L</div>
+          </div>
+
+          <div class="bento">
+            <div class="bento-top">
+              <span class="bento-lbl">Running Cost</span>
+              <span class="bento-ico" style="color:var(--coral);">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              </span>
+            </div>
+            <div class="bento-val num" id="statCostKm">₹0.00 / km</div>
+            <div class="bento-sub num" id="statMilSub">0.0 km/L avg</div>
+          </div>
+
+          <div class="bento">
+            <div class="bento-top">
+              <span class="bento-lbl">Daily Pace</span>
+              <span class="bento-ico" style="color:var(--green);">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+              </span>
+            </div>
+            <div class="bento-val num" id="statDaysLeft">~0 days</div>
+            <div class="bento-sub num" id="statDailyKm">~0 km/day</div>
+          </div>
+
+          <div class="bento">
+            <div class="bento-top">
+              <span class="bento-lbl">Oil Service</span>
+              <span class="bento-ico">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+              </span>
+            </div>
+            <div class="bento-val num" id="statService">0 km left</div>
+            <div class="bento-sub num" id="statServiceDue">Due @ 60,000 km</div>
+          </div>
+        </div>
+
+        <div class="sec-head">
+          <h2 class="sec-title">This vs Last Month</h2>
+          <span class="see-all" id="cmpLabel">Monthly</span>
+        </div>
+        <div class="card">
+          <div id="monthCompare" class="cmp-grid"></div>
+        </div>
+
+        <div class="sec-head">
+          <h2 class="sec-title">Bike Care</h2>
+          <button class="see-all" onclick="switchTab('settings')">Edit <span>&rsaquo;</span></button>
+        </div>
+        <div class="card" style="padding:10px 16px;">
+          <div id="careList" class="clean-list"></div>
+        </div>
+
+        <div class="sec-head">
+          <h2 class="sec-title">Trip Planner</h2>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--muted);cursor:pointer;">
+            <input type="checkbox" id="reachRound" onchange="checkReach()" /> Round Trip (×2)
+          </label>
+        </div>
+
+        <div class="card">
+          <div class="chips" style="margin-bottom: 10px;">
+            <button type="button" class="chip" onclick="setReach(10)">10 km</button>
+            <button type="button" class="chip" onclick="setReach(25)">25 km</button>
+            <button type="button" class="chip" onclick="setReach(40)">40 km</button>
+            <button type="button" class="chip" onclick="setReach(60)">60 km</button>
+          </div>
+          <div class="field" style="margin-bottom: 0;">
+            <input type="number" inputmode="decimal" step="1" id="reachKm" placeholder="Enter destination km..." oninput="checkReach()" />
+          </div>
+          <div id="reachResult" class="reach-res num" style="display:none;"></div>
+        </div>
+
+        <div class="sec-head">
+          <h2 class="sec-title">Full Ledger</h2>
+          <button class="tiny-btn" style="background:var(--white);box-shadow:0 2px 8px rgba(42,42,42,0.04);" onclick="exportJson()">Export JSON</button>
+        </div>
+
+        <div class="filter-row">
+          <button class="fchip active" data-filter="all" onclick="setLedgerFilter('all')">All</button>
+          <button class="fchip" data-filter="refill" onclick="setLedgerFilter('refill')">Refills</button>
+          <button class="fchip" data-filter="ride" onclick="setLedgerFilter('ride')">Rides</button>
+        </div>
+
+        <input type="text" id="searchBox" class="search-box" style="background:var(--white);box-shadow:0 2px 10px rgba(42,42,42,0.03);margin-bottom:12px;" placeholder="Search odo, note, or ₹..." oninput="renderLedger()" />
+        <div id="ledgerList" class="ledger-stack"></div>
+
+        <div class="sec-head">
+          <h2 class="sec-title">Trips</h2>
+        </div>
+        <div id="tripsList" class="ledger-stack"></div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="pane-settings" class="pane">
+        <div class="sec-head">
+          <h2 class="sec-title">Settings</h2>
+          <span class="pill-badge">Bike &amp; Tank</span>
+        </div>
+
+        <div class="seg" style="grid-template-columns:1fr 1fr 1fr;">
+          <button id="thLight" onclick="setTheme('light')">Light</button>
+          <button id="thDark" onclick="setTheme('dark')">Dark</button>
+          <button id="thAuto" onclick="setTheme('auto')">Auto</button>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">Tank &amp; Mileage</h3>
+            <span class="bento-ico" style="color:var(--coral);">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+            </span>
+          </div>
+          <div class="grid-2" style="margin-bottom:14px;">
+            <div class="field"><label>Tank Capacity (L)</label><input type="number" inputmode="decimal" step="0.1" id="cfgTank" /></div>
+            <div class="field"><label>Reserve Alert (L)</label><input type="number" inputmode="decimal" step="0.1" id="cfgRes" /></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>Mileage (km/L)</label><input type="number" inputmode="decimal" step="0.01" id="cfgMil" /></div>
+            <div class="field"><label>Petrol Rate (₹/L)</label><input type="number" inputmode="decimal" step="0.01" id="cfgRate" /></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">Maintenance &amp; Care</h3>
+            <span class="bento-ico">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            </span>
+          </div>
+          <div class="field">
+            <label>Next Oil Service Odometer (km)</label>
+            <input type="number" inputmode="decimal" step="100" id="cfgSvc" />
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>Air Filter Due (km)</label><input type="number" inputmode="decimal" step="500" id="cfgAir" placeholder="e.g. 62000" /></div>
+            <div class="field"><label>Brake Check Due (km)</label><input type="number" inputmode="decimal" step="500" id="cfgBrake" placeholder="e.g. 63000" /></div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="saveConfig()">Save Settings</button>
+      </section>
+    </main>
+
+    <!-- Clean White Bottom Nav (Snack Club style, #EA4632 active) -->
+    <nav class="tabbar">
+      <button class="tbtn active" data-tab="home" onclick="switchTab('home')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 3.172l8 6.4V20a1 1 0 0 1-1 1h-4.5a.5.5 0 0 1-.5-.5V15a2 2 0 0 0-4 0v5.5a.5.5 0 0 1-.5.5H5a1 1 0 0 1-1-1V9.572l8-6.4z"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="tbtn" data-tab="log" onclick="switchTab('log')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        <span>Log</span>
+      </button>
+      <button class="tbtn" data-tab="insights" onclick="switchTab('insights')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Insights</span>
+      </button>
+      <button class="tbtn" data-tab="settings" onclick="switchTab('settings')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Edit Sheet -->
+  <div id="editSheet" class="sheet-bg">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="card-head">
+        <h3 class="card-title">Edit Entry #<span id="editNum"></span></h3>
+        <button class="tiny-btn" onclick="closeSheet('editSheet')">Cancel</button>
+      </div>
+      <input type="hidden" id="editId" />
+      <div class="grid-2">
+        <div class="field"><label>Odometer (km)</label><input type="number" inputmode="decimal" step="0.1" id="eOdo" /></div>
+        <div class="field"><label>Refill (L)</label><input type="number" inputmode="decimal" step="0.0001" id="eRef" oninput="calcEditFromLit()" /></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Amount (₹)</label><input type="number" inputmode="decimal" step="0.01" id="eAmt" oninput="calcEditFromAmt()" /></div>
+        <div class="field"><label>Rate (₹/L)</label><input type="number" inputmode="decimal" step="0.01" id="eRate" oninput="calcEditFromAmt()" /></div>
+      </div>
+      <div class="field"><label>Note</label><input type="text" id="eNote" /></div>
+      <button class="btn btn-primary" onclick="saveEdit()">Save &amp; Recalculate</button>
+    </div>
+  </div>
+
+  <!-- End Trip Sheet -->
+  <div id="tripSheet" class="sheet-bg">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="card-head">
+        <h3 class="card-title">End Active Trip</h3>
+        <button class="tiny-btn" onclick="closeSheet('tripSheet')">Cancel</button>
+      </div>
+      <p id="tripSheetDesc" style="margin:0 0 12px;font-size:13px;font-weight:700;color:var(--muted);"></p>
+      <div class="field"><label for="tripEndOdo">Dashboard Odometer (km)</label><input type="number" inputmode="decimal" step="0.1" id="tripEndOdo" /></div>
+      <button class="btn btn-primary" onclick="confirmEndTrip()">Complete Trip</button>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Sheet -->
+  <div id="confirmSheet" class="sheet-bg">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <h3 id="confirmTitle" class="card-title" style="margin-bottom:6px;">Confirm</h3>
+      <p id="confirmDesc" style="margin:0 0 16px;font-size:13px;font-weight:700;color:var(--muted);"></p>
+      <div class="grid-2">
+        <button class="btn btn-secondary" onclick="closeSheet('confirmSheet')">Cancel</button>
+        <button id="confirmOkBtn" class="btn btn-danger">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <input type="checkbox" switch id="iosHaptic" aria-hidden="true" tabindex="-1" style="position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;" />
+  <label id="iosHapticLbl" for="iosHaptic" aria-hidden="true" style="position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;"></label>
+  <canvas id="snowCanvas" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999;"></canvas>
+
+  <script>
+    const API = '/api/rayfuel';
+    let state = null;
+    let mode = 'odo';
+    let ledgerFilter = 'all';
+    let firstBoot = true;
+    let shortcutApplied = false;
+    let pendingConfirm = null;
+    function setTheme(pref, persist = true) {
+      if (persist) localStorage.setItem('rayfuel_theme_v1', pref);
+      const isDark = pref === 'dark' || (pref === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.classList.toggle('dark', isDark);
+      const mt = document.getElementById('metaTheme');
+      if (mt) mt.setAttribute('content', isDark ? '#18181B' : '#ffffff');
+      const ico = document.getElementById('themeIcon');
+      if (ico) {
+        ico.innerHTML = isDark
+          ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'
+          : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+      }
+      ['Light', 'Dark', 'Auto'].forEach(k => {
+        const b = document.getElementById('th' + k);
+        if (b) b.classList.toggle('active', pref === k.toLowerCase());
+      });
+      if (state) drawChart(false);
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.contains('dark');
+      setTheme(isDark ? 'light' : 'dark');
+    }
+
+    setTheme(new URLSearchParams(location.search).get('theme') || localStorage.getItem('rayfuel_theme_v1') || 'auto', false);
+    let chartBars = [];
+    let selectedBarIdx = -1;
+    let gaugeAnimId = 0;
+    let chartAnimId = 0;
+
+    function getCare() {
+      try { return JSON.parse(localStorage.getItem('rayfuel_care_v1') || '{}'); }
+      catch { return {}; }
+    }
+    function setCare(obj) {
+      localStorage.setItem('rayfuel_care_v1', JSON.stringify(obj));
+    }
+
+    function setLedgerFilter(f) {
+      ledgerFilter = f;
+      document.querySelectorAll('.fchip').forEach(b => b.classList.toggle('active', b.dataset.filter === f));
+      if (state) renderLedger();
+    }
+
+    let lastHapticAt = 0;
+    function haptic(type = 'light') {
+      try {
+        const now = Date.now();
+        if (now - lastHapticAt < 45) return;
+        lastHapticAt = now;
+        if (navigator.vibrate) {
+          if (type === 'success') navigator.vibrate([12, 35, 18]);
+          else if (type === 'error') navigator.vibrate([22, 30, 22]);
+          else if (type === 'medium') navigator.vibrate(18);
+          else navigator.vibrate(10);
+          return;
+        }
+        // iOS 17.4+ / 18+ Safari Taptic Engine trigger via native <input type="checkbox" switch>
+        const lbl = document.getElementById('iosHapticLbl');
+        if (lbl) lbl.click();
+      } catch {}
+    }
+
+    document.addEventListener('click', (ev) => {
+      if (ev.target.closest('button, a.bunk-link, #fuelChart, input[type="checkbox"]:not(#iosHaptic)')) {
+        haptic('light');
+      }
+    }, true);
+
+    function toast(msg, isErr = false) {
+      haptic(isErr ? 'error' : 'success');
+      const el = document.getElementById('toast');
+      el.innerHTML = `<span class="dot" style="background:${isErr ? '#EA4632' : '#22C55E'}"></span><span>${msg}</span>`;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    function fmtDate(iso) {
+      const d = new Date(iso);
+      const now = new Date();
+      const sameDay = d.toDateString() === now.toDateString();
+      const t = d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+      return sameDay ? `Today, ${t}` : d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) + `, ${t}`;
+    }
+
+    function fmtShortDay(iso) {
+      const d = new Date(iso);
+      return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+    }
+
+    function openSheet(id) { document.getElementById(id).classList.add('open'); }
+    function closeSheet(id) { document.getElementById(id).classList.remove('open'); }
+
+    function askConfirm(title, desc, btnLabel, onOk) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmDesc').textContent = desc;
+      const btn = document.getElementById('confirmOkBtn');
+      btn.textContent = btnLabel;
+      pendingConfirm = onOk;
+      btn.onclick = async () => { closeSheet('confirmSheet'); if (pendingConfirm) await pendingConfirm(); };
+      openSheet('confirmSheet');
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+      document.getElementById('pane-' + tab).classList.add('active');
+      document.querySelectorAll('.tbtn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      if (tab === 'home' && state) drawChart(false);
+    }
+
+    function setMode(m) {
+      mode = m;
+      document.getElementById('mOdo').classList.toggle('active', m === 'odo');
+      document.getElementById('mRefill').classList.toggle('active', m === 'refill');
+      document.getElementById('refillArea').style.display = m === 'refill' ? 'block' : 'none';
+      if (m === 'odo') {
+        document.getElementById('inAmt').value = '';
+        document.getElementById('inLit').value = '';
+        document.getElementById('inFull').checked = false;
+      }
+      updatePreview();
+    }
+
+    function bumpOdo(delta) {
+      if (!state) return;
+      const inp = document.getElementById('inOdo');
+      const cur = parseFloat(inp.value);
+      const base = (Number.isFinite(cur) && cur >= state.lastOdo && delta > 0) ? cur : state.lastOdo;
+      inp.value = (base + delta).toFixed(1);
+      updatePreview();
+    }
+
+    function quickAmt(v) { document.getElementById('inAmt').value = v; calcFromAmt(); }
+    function calcFromAmt() {
+      const a = parseFloat(document.getElementById('inAmt').value);
+      const r = parseFloat(document.getElementById('inRate').value);
+      document.getElementById('inLit').value = (a > 0 && r > 0) ? (a / r).toFixed(3) : '';
+      updatePreview();
+    }
+    function calcFromLit() {
+      const l = parseFloat(document.getElementById('inLit').value);
+      const r = parseFloat(document.getElementById('inRate').value);
+      if (l > 0 && r > 0) document.getElementById('inAmt').value = (l * r).toFixed(2);
+      updatePreview();
+    }
+
+    function updatePreview() {
+      if (!state) return;
+      const odo = parseFloat(document.getElementById('inOdo').value);
+      const box = document.getElementById('previewBox');
+      const saveBtn = document.getElementById('saveLogBtn');
+      const cap = state.setup.tankCapacity;
+
+      if (!Number.isFinite(odo)) {
+        box.innerHTML = '<span style="grid-column:1/-1;color:var(--muted);">Tap +1 / +5 km or enter odometer</span>';
+        saveBtn.disabled = true;
+        return;
+      }
+      const dist = odo - state.lastOdo;
+      if (dist < 0) {
+        box.innerHTML = `<span style="grid-column:1/-1;color:var(--coral);">Cannot be lower than ${state.lastOdo.toFixed(1)} km</span>`;
+        saveBtn.disabled = true;
+        return;
+      }
+      const used = dist / state.currentMileage;
+      const isFull = mode === 'refill' && document.getElementById('inFull').checked;
+      let ref = mode === 'refill' ? (parseFloat(document.getElementById('inLit').value) || 0) : 0;
+      if (mode === 'refill' && isFull && ref === 0) ref = Math.max(0, cap - Math.max(0, state.fuel - used));
+      if (ref < 0 || (dist === 0 && ref === 0 && !isFull)) {
+        box.innerHTML = '<span style="grid-column:1/-1;color:var(--amber);">Increase odometer or add petrol refill</span>';
+        saveBtn.disabled = true;
+        return;
+      }
+      const rawNext = state.fuel - used + ref;
+      const next = isFull ? cap : Math.max(0, Math.min(cap, rawNext));
+      let warn = '';
+      if (dist > 250) warn = `<span style="grid-column:1/-1;color:var(--amber);">⚠ Large jump (+${dist.toFixed(1)} km)</span>`;
+      else if (!isFull && rawNext > cap + 0.05) warn = `<span style="grid-column:1/-1;color:var(--amber);">⚠ Capped at ${cap.toFixed(1)}L tank</span>`;
+
+      saveBtn.disabled = false;
+      box.innerHTML = `
+        <span><strong>Ride:</strong> +${dist.toFixed(1)} km</span>
+        <span style="color:var(--coral);font-weight:800;"><strong>Down:</strong> −${used.toFixed(3)} L</span>
+        <span style="color:var(--green);font-weight:800;"><strong>Up:</strong> +${ref.toFixed(3)} L</span>
+        <span><strong>After:</strong> ${next.toFixed(2)} L</span>
+        ${warn}
+      `;
+    }
+
+    async function api(path, opts = {}) {
+      const sep = path.includes('?') ? '&' : '?';
+      const url = (!opts.method || opts.method === 'GET') ? `${API}${path}${sep}t=${Date.now()}` : `${API}${path}`;
+      const res = await fetch(url, { cache: 'no-store', headers: { 'Content-Type': 'application/json' }, ...opts });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.error || 'Request failed');
+      return data;
+    }
+
+    function animNum(duration, onStep, channel = 'gauge') {
+      if (channel === 'gauge' && gaugeAnimId) cancelAnimationFrame(gaugeAnimId);
+      if (channel === 'chart' && chartAnimId) cancelAnimationFrame(chartAnimId);
+      const start = performance.now();
+      function frame(now) {
+        const t = Math.min(1, (now - start) / duration);
+        const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        onStep(ease, t);
+        if (t < 1) {
+          const id = requestAnimationFrame(frame);
+          if (channel === 'gauge') gaugeAnimId = id;
+          else chartAnimId = id;
+        } else {
+          if (channel === 'gauge') gaugeAnimId = 0;
+          else chartAnimId = 0;
+        }
+      }
+      const id = requestAnimationFrame(frame);
+      if (channel === 'gauge') gaugeAnimId = id;
+      else chartAnimId = id;
+    }
+
+    async function loadState(manual = false) {
+      const t0 = Date.now();
+      const icon = document.getElementById('refreshIcon');
+      const btn = document.getElementById('refreshBtn');
+      if (icon) icon.classList.add('spinning');
+      if (btn && manual) btn.disabled = true;
+      try {
+        const data = await api('/state');
+        state = data.state;
+        if (firstBoot && !manual) {
+          render(false);
+          const delay = Math.max(0, 500 - (Date.now() - t0));
+          setTimeout(() => {
+            document.getElementById('splash').classList.add('hide');
+            firstBoot = false;
+            render(true);
+            applyShortcuts();
+          }, delay);
+        } else {
+          render(false);
+          requestAnimationFrame(() => render(true));
+          if (manual) toast(`Synced • ${state.fuel.toFixed(2)}L`);
+        }
+      } catch (e) {
+        toast(e.message, true);
+        if (firstBoot) { firstBoot = false; document.getElementById('splash').classList.add('hide'); }
+      } finally {
+        if (icon) icon.classList.remove('spinning');
+        if (btn) btn.disabled = false;
+        const ptr = document.getElementById('ptr');
+        if (ptr) { ptr.classList.remove('refreshing', 'pulling'); ptr.style.height = ''; }
+      }
+    }
+
+    function render(animate = false) {
+      const s = state;
+      const ins = s.insights;
+      const cap = s.setup.tankCapacity || 5;
+      const pct = Math.max(0, Math.min(100, (s.fuel / cap) * 100));
+
+      const fillEl = document.getElementById('gaugeFill');
+      const safeEl = document.getElementById('heroSafe');
+      const arcEl = document.getElementById('rangeArc');
+
+      function applyZoneColor(curPct, curFuel) {
+        fillEl.classList.remove('warn', 'ok');
+        safeEl.classList.remove('green', 'warn', 'low');
+        if (curFuel <= s.setup.reserve + 0.15 || curPct < 20) {
+          arcEl.setAttribute('stroke', '#EA4632');
+          safeEl.classList.add('low');
+        } else if (curPct < 45) {
+          fillEl.classList.add('warn');
+          arcEl.setAttribute('stroke', '#F59E0B');
+          safeEl.classList.add('warn');
+        } else {
+          fillEl.classList.add('ok');
+          arcEl.setAttribute('stroke', '#159947');
+          safeEl.classList.add('green');
+        }
+      }
+
+      document.getElementById('gaugeReserve').style.left = `${(s.setup.reserve / cap) * 100}%`;
+      document.getElementById('gaugeCap').textContent = `${cap.toFixed(1)}L`;
+      document.getElementById('heroMilTag').textContent = `${s.currentMileage.toFixed(1)} km/L`;
+      document.getElementById('heroRateTag').textContent = `₹${s.setup.petrolRate} / L`;
+      document.getElementById('lastOdoTag').textContent = `Last: ${s.lastOdo} km`;
+      document.getElementById('inRate').value = s.setup.petrolRate;
+
+      document.getElementById('statMonthSub').textContent = `${ins.monthDistance.toFixed(0)} km • ${ins.monthRefilled.toFixed(1)} L`;
+      document.getElementById('statMilSub').textContent = `${s.currentMileage.toFixed(1)} km/L avg`;
+      document.getElementById('statDailyKm').textContent = `~${ins.avgDailyKm.toFixed(1)} km/day`;
+      document.getElementById('statServiceDue').textContent = `Due @ ${(s.setup.serviceOdo || 60000).toLocaleString('en-IN')} km`;
+      const svcEl = document.getElementById('statService');
+      svcEl.style.color = ins.serviceRemainingKm <= 0 ? 'var(--coral)' : (ins.serviceRemainingKm <= 250 ? 'var(--amber)' : 'var(--charcoal)');
+
+      if (animate) {
+        fillEl.style.width = '0%';
+        arcEl.style.strokeDashoffset = '114';
+        animNum(3000, (k, rawT) => {
+          const curPct = pct * k;
+          const curFuel = s.fuel * k;
+          fillEl.style.width = `${curPct}%`;
+          arcEl.style.strokeDashoffset = String(114 - (114 * curPct) / 100);
+          if (rawT < 0.34) {
+            applyZoneColor(10, 0);
+          } else if (rawT < 0.68) {
+            applyZoneColor(30, s.setup.reserve + 0.5);
+          } else if (rawT < 0.92) {
+            applyZoneColor(65, cap * 0.65);
+          } else {
+            applyZoneColor(pct, s.fuel);
+          }
+          document.getElementById('heroFuel').textContent = `${curFuel.toFixed(2)} L`;
+          document.getElementById('gaugePct').textContent = `${Math.round(curPct)}%`;
+          safeEl.textContent = `${Math.round(ins.usableRangeKm * k)} km`;
+          document.getElementById('heroOdo').textContent = `${(s.lastOdo * k).toLocaleString('en-IN', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km odo`;
+          document.getElementById('heroTotal').textContent = `Total ${Math.round(ins.estimatedRangeKm * k)} km`;
+          document.getElementById('statMonthSpent').textContent = `₹${Math.round(ins.monthSpent * k)}`;
+          document.getElementById('statCostKm').textContent = `₹${(ins.costPerKm * k).toFixed(2)} / km`;
+          document.getElementById('statDaysLeft').textContent = `~${(ins.safeDaysLeft * k).toFixed(1)} days`;
+          svcEl.textContent = `${Math.round(ins.serviceRemainingKm * k).toLocaleString('en-IN')} km left`;
+        });
+      } else {
+        fillEl.style.width = '0%';
+        arcEl.style.strokeDashoffset = '114';
+        applyZoneColor(0, 0);
+        document.getElementById('heroFuel').textContent = '0.00 L';
+        document.getElementById('gaugePct').textContent = '0%';
+        safeEl.textContent = '0 km';
+        document.getElementById('heroOdo').textContent = '0.0 km odo';
+        document.getElementById('heroTotal').textContent = 'Total 0 km';
+        document.getElementById('statMonthSpent').textContent = '₹0';
+        document.getElementById('statCostKm').textContent = '₹0.00 / km';
+        document.getElementById('statDaysLeft').textContent = '~0.0 days';
+        svcEl.textContent = '0 km left';
+      }
+
+      const tripBtnText = document.getElementById('tripBtnText');
+      const tripBar = document.getElementById('tripBar');
+      if (s.activeTrip) {
+        tripBtnText.textContent = 'End trip';
+        tripBar.classList.add('show');
+        tripBar.innerHTML = `<span>Trip active from ${s.activeTrip.startOdo} km</span><span style="color:var(--coral);">Tracking</span>`;
+      } else {
+        tripBtnText.textContent = 'Start trip';
+        tripBar.classList.remove('show');
+      }
+
+      // Low-Fuel Smart Pill & Nearest Bunk
+      const lowPill = document.getElementById('lowPill');
+      if (s.fuel <= s.setup.reserve + 0.35 || pct < 25) {
+        const needL = Math.max(0.5, (cap * 0.75) - s.fuel);
+        const estCost = Math.ceil((needL * s.setup.petrolRate) / 50) * 50;
+        lowPill.innerHTML = `<span>Low fuel (${s.fuel.toFixed(2)}L) • Fill ~₹${estCost}</span><a class="bunk-link" href="https://www.google.com/maps/search/petrol+bunk+near+me" target="_blank" rel="noopener">Nearest Bunk</a>`;
+        lowPill.classList.add('show');
+      } else {
+        lowPill.classList.remove('show');
+      }
+
+      const care = getCare();
+      document.getElementById('cfgTank').value = s.setup.tankCapacity;
+      document.getElementById('cfgRes').value = s.setup.reserve;
+      document.getElementById('cfgMil').value = s.setup.initialMileage;
+      document.getElementById('cfgRate').value = s.setup.petrolRate;
+      document.getElementById('cfgSvc').value = s.setup.serviceOdo || 60000;
+      document.getElementById('cfgAir').value = care.airOdo || '';
+      document.getElementById('cfgBrake').value = care.brakeOdo || '';
+
+      renderRecent();
+      renderLedger();
+      renderTrips();
+      renderMonthCompare();
+      renderCare();
+      drawChart(animate);
+      updatePreview();
+      checkReach();
+    }
+
+    function renderRecent() {
+      const items = [...state.events].reverse().slice(0, 3);
+      document.getElementById('recentList').innerHTML = items.map(e => {
+        const net = (e.refill || 0) - (e.fuelConsumed || 0);
+        const up = net >= 0 && e.refill > 0;
+        const icon = up
+          ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>`
+          : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>`;
+        const petrolTitle = up ? `+${net.toFixed(2)} L • Refill` : `−${Math.abs(net).toFixed(2)} L`;
+        const petrolSub = up
+          ? `${e.amount ? '₹' + Math.round(e.amount) + ' • ' : ''}Odo ${e.odo.toFixed(1)} km`
+          : `Odo ${e.odo.toFixed(1)} km${e.note ? ' • ' + e.note : ''}`;
+        const kmRight = e.distance > 0 ? `+${e.distance.toFixed(1)} km` : `${e.odo.toFixed(1)} km`;
+        return `
+          <div class="act-card">
+            <div class="act-left">
+              <div class="act-badge ${up ? 'up' : 'down'}">${icon}</div>
+              <div style="min-width:0;">
+                <div class="act-title num" style="color:${up ? 'var(--green)' : 'var(--coral)'};">${petrolTitle}</div>
+                <div class="act-sub num">${petrolSub}</div>
+              </div>
+            </div>
+            <div class="act-right">
+              <div class="act-val num" style="color:var(--charcoal);">${kmRight}</div>
+              <div class="act-time">${fmtDate(e.date)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderLedger() {
+      const q = (document.getElementById('searchBox').value || '').toLowerCase();
+      const rows = [...state.events].reverse().filter(e => {
+        const isRefill = e.refill > 0;
+        if (ledgerFilter === 'refill' && !isRefill) return false;
+        if (ledgerFilter === 'ride' && isRefill) return false;
+        return !q || String(e.odo).includes(q) || (e.note || '').toLowerCase().includes(q) || String(e.amount || '').includes(q);
+      });
+      document.getElementById('ledgerList').innerHTML = rows.length ? rows.map(e => {
+        const net = (e.refill || 0) - (e.fuelConsumed || 0);
+        const up = net >= 0 && e.refill > 0;
+        const icon = up
+          ? `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>`
+          : `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>`;
+        const petrolTitle = up ? `+${net.toFixed(2)} L • Refill` : `−${Math.abs(net).toFixed(2)} L`;
+        const kmRight = e.distance > 0 ? `+${e.distance.toFixed(1)} km` : `${e.odo.toFixed(1)} km`;
+        return `
+          <div class="ledger-card">
+            <div class="ledger-left">
+              <div class="act-badge ${up ? 'up' : 'down'}">${icon}</div>
+              <div style="min-width:0;flex:1;">
+                <div class="act-title num" style="color:${up ? 'var(--green)' : 'var(--coral)'};">${petrolTitle}</div>
+                <div class="act-sub num">Odo ${e.odo.toFixed(1)} km${e.amount ? ' • ₹' + e.amount : ''}${e.note ? ' • ' + e.note : ''}</div>
+              </div>
+            </div>
+            <div class="ledger-right">
+              <div class="act-val num" style="color:var(--charcoal);">${kmRight}</div>
+              <div class="act-time">${fmtDate(e.date)}</div>
+              <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:6px;">
+                <button class="tiny-btn" onclick="openEdit(${e.id})">Edit</button>
+                <button class="tiny-btn del" onclick="askDelete(${e.id}, ${e.odo})">Del</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('') : '<div class="ledger-card"><span class="act-sub">No matching entries.</span></div>';
+    }
+
+    function renderTrips() {
+      const rows = [...state.trips].reverse();
+      document.getElementById('tripsList').innerHTML = rows.length ? rows.map(t => `
+        <div class="ledger-card">
+          <div class="ledger-left">
+            <div class="act-badge"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg></div>
+            <div style="min-width:0;flex:1;">
+              <div class="act-title num">${t.startOdo.toFixed(1)} → ${t.endOdo.toFixed(1)} km</div>
+              <div class="act-sub">${fmtDate(t.endDate)}</div>
+            </div>
+          </div>
+          <div class="ledger-right">
+            <div class="act-val num" style="color:var(--charcoal);">${t.distance.toFixed(1)} km</div>
+            <div class="act-time num">${t.fuelUsed.toFixed(2)} L • ₹${t.cost.toFixed(0)}</div>
+          </div>
+        </div>
+      `).join('') : '<div class="ledger-card"><span class="act-sub">No trips recorded yet.</span></div>';
+    }
+
+    function renderMonthCompare() {
+      const now = new Date();
+      const ymNow = `${now.getFullYear()}-${now.getMonth()}`;
+      const prevDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      const ymPrev = `${prevDate.getFullYear()}-${prevDate.getMonth()}`;
+      const sum = (ym) => state.events.reduce((acc, e) => {
+        const d = new Date(e.date);
+        if (`${d.getFullYear()}-${d.getMonth()}` !== ym) return acc;
+        acc.spent += Number(e.amount || 0);
+        acc.km += Number(e.distance || 0);
+        acc.lit += Number(e.refill || 0);
+        return acc;
+      }, { spent: 0, km: 0, lit: 0 });
+      const cur = sum(ymNow), prev = sum(ymPrev);
+      const diffTxt = (c, p, unit = '') => {
+        if (p <= 0) return `<div class="cmp-diff" style="color:var(--muted);">Prev: ${Math.round(p)}${unit}</div>`;
+        const pct = Math.round(((c - p) / p) * 100);
+        const cls = pct > 0 ? 'up' : 'down';
+        return `<div class="cmp-diff ${cls}">${pct >= 0 ? '+' : ''}${pct}% vs last</div>`;
+      };
+      document.getElementById('cmpLabel').textContent = now.toLocaleDateString('en-IN', { month: 'short' }) + ' vs ' + prevDate.toLocaleDateString('en-IN', { month: 'short' });
+      document.getElementById('monthCompare').innerHTML = `
+        <div class="cmp-box"><div class="cmp-lbl">Spent</div><div class="cmp-val num">₹${Math.round(cur.spent)}</div>${diffTxt(cur.spent, prev.spent)}</div>
+        <div class="cmp-box"><div class="cmp-lbl">Distance</div><div class="cmp-val num">${Math.round(cur.km)} km</div>${diffTxt(cur.km, prev.km, ' km')}</div>
+        <div class="cmp-box"><div class="cmp-lbl">Petrol</div><div class="cmp-val num">${cur.lit.toFixed(1)} L</div>${diffTxt(cur.lit, prev.lit, 'L')}</div>
+      `;
+    }
+
+    function renderCare() {
+      const care = getCare();
+      const odo = state.lastOdo;
+      const rows = [];
+      const addKmRow = (name, due) => {
+        if (!due) return;
+        const left = Math.round(due - odo);
+        const cls = left <= 0 ? 'bad' : (left <= 300 ? 'warn' : 'ok');
+        const badge = left <= 0 ? `Overdue ${Math.abs(left)} km` : `${left.toLocaleString('en-IN')} km left`;
+        rows.push(`<div class="clean-row"><div><div class="act-title">${name}</div><div class="act-sub num">Due @ ${Number(due).toLocaleString('en-IN')} km</div></div><span class="care-pill num ${cls}">${badge}</span></div>`);
+      };
+      addKmRow('Oil Service', state.setup.serviceOdo || 60000);
+      addKmRow('Air Filter', care.airOdo);
+      addKmRow('Brake Check', care.brakeOdo);
+      document.getElementById('careList').innerHTML = rows.join('');
+    }
+
+    function applyShortcuts() {
+      if (shortcutApplied || !state) return;
+      shortcutApplied = true;
+      const p = new URLSearchParams(location.search);
+      const tab = p.get('tab');
+      if (tab && ['home', 'log', 'insights', 'settings'].includes(tab)) switchTab(tab);
+      const amt = parseFloat(p.get('amt'));
+      const bump = parseFloat(p.get('bump'));
+      const note = p.get('note');
+      if (Number.isFinite(amt) && amt > 0) {
+        switchTab('log');
+        setMode('refill');
+        document.getElementById('inOdo').value = (Number.isFinite(bump) && bump > 0 ? state.lastOdo + bump : state.lastOdo).toFixed(1);
+        quickAmt(amt);
+      } else if (Number.isFinite(bump) && bump >= 0) {
+        switchTab('log');
+        setMode('odo');
+        bumpOdo(bump);
+      }
+      if (note) document.getElementById('inNote').value = note;
+      updatePreview();
+    }
+
+    /* Rounded Coral Bar Chart matching Snack Club Performance card */
+    function drawChart(animate = false) {
+      const c = document.getElementById('fuelChart');
+      if (!c || !state || !state.events.length) return;
+      const dpr = window.devicePixelRatio || 1;
+      const w = c.clientWidth || 320, h = c.clientHeight || 148;
+      c.width = w * dpr; c.height = h * dpr;
+      const ctx = c.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const pts = state.events.slice(-10);
+      const cap = state.setup.tankCapacity || 5;
+      const pad = { t: 10, r: 8, b: 22, l: 24 };
+      const cw = w - pad.l - pad.r, ch = h - pad.t - pad.b;
+
+      function roundTopRect(x, y, bw, bh, r) {
+        if (bh <= 0) return;
+        const rad = Math.min(r, bw / 2, bh);
+        ctx.beginPath();
+        ctx.moveTo(x, y + bh);
+        ctx.lineTo(x, y + rad);
+        ctx.quadraticCurveTo(x, y, x + rad, y);
+        ctx.lineTo(x + bw - rad, y);
+        ctx.quadraticCurveTo(x + bw, y, x + bw, y + rad);
+        ctx.lineTo(x + bw, y + bh);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function renderFrame(progress) {
+        ctx.clearRect(0, 0, w, h);
+
+        // Clean Y-axis labels
+        const isDark = document.documentElement.classList.contains('dark');
+        ctx.fillStyle = isDark ? '#A1A1AA' : '#847F7C';
+        ctx.font = '700 10px Nunito, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        [cap, cap / 2, 0].forEach(v => {
+          const yy = pad.t + ch - (v / cap) * ch;
+          ctx.fillText(v === 0 ? '0' : v.toFixed(1) + 'L', 0, yy);
+        });
+
+        const slot = cw / pts.length;
+        const bw = Math.max(12, Math.min(26, slot * 0.62));
+        chartBars = [];
+
+        pts.forEach((p, i) => {
+          const ratio = Math.max(0.06, Math.min(1, p.fuelAfter / cap));
+          const bh = ch * ratio * progress;
+          const x = pad.l + i * slot + (slot - bw) / 2;
+          const y = pad.t + ch - bh;
+
+          chartBars.push({ x: pad.l + i * slot, w: slot, ev: p, idx: i });
+          const isSel = selectedBarIdx === i;
+          ctx.globalAlpha = (selectedBarIdx >= 0 && !isSel) ? 0.45 : 1;
+          ctx.fillStyle = p.refill > 0 ? '#159947' : '#EA4632';
+          roundTopRect(x, y, bw, bh, 7);
+          ctx.globalAlpha = 1;
+
+          if (i === 0 || i === Math.floor(pts.length / 2) || i === pts.length - 1) {
+            ctx.fillStyle = isDark ? '#A1A1AA' : '#847F7C';
+            ctx.font = '700 10px Nunito, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            ctx.fillText(fmtShortDay(p.date), x + bw / 2, pad.t + ch + 6);
+          }
+        });
+      }
+
+      if (animate) animNum(3000, renderFrame, 'chart');
+      else renderFrame(1);
+    }
+
+    document.getElementById('fuelChart').addEventListener('click', (ev) => {
+      if (!chartBars.length) return;
+      const rect = ev.currentTarget.getBoundingClientRect();
+      const x = ev.clientX - rect.left;
+      const hit = chartBars.find(b => x >= b.x && x <= b.x + b.w);
+      if (!hit) return;
+      selectedBarIdx = selectedBarIdx === hit.idx ? -1 : hit.idx;
+      const tip = document.getElementById('chartTip');
+      if (selectedBarIdx < 0) {
+        tip.classList.remove('show');
+      } else {
+        const e = hit.ev;
+        const net = (e.refill || 0) - (e.fuelConsumed || 0);
+        const delta = e.refill > 0 ? `+${net.toFixed(2)}L` : `−${Math.abs(net).toFixed(2)}L`;
+        tip.innerHTML = `<span>${fmtDate(e.date)} • Odo ${e.odo.toFixed(1)} km</span><span>${e.fuelAfter.toFixed(2)}L (${delta})</span>`;
+        tip.classList.add('show');
+      }
+      drawChart(false);
+    });
+
+    async function saveLog() {
+      const btn = document.getElementById('saveLogBtn');
+      const odo = parseFloat(document.getElementById('inOdo').value);
+      const note = document.getElementById('inNote').value.trim();
+      let refill = mode === 'refill' ? (parseFloat(document.getElementById('inLit').value) || 0) : 0;
+      const amount = mode === 'refill' ? (parseFloat(document.getElementById('inAmt').value) || null) : null;
+      const rate = mode === 'refill' ? (parseFloat(document.getElementById('inRate').value) || null) : null;
+      const fullRefill = mode === 'refill' ? document.getElementById('inFull').checked : false;
+
+      if (!Number.isFinite(odo) || odo < state.lastOdo) return toast(`Odo must be ≥ ${state.lastOdo} km`, true);
+      if (mode === 'refill' && fullRefill && refill === 0) {
+        const used = (odo - state.lastOdo) / state.currentMileage;
+        refill = Number(Math.max(0, state.setup.tankCapacity - Math.max(0, state.fuel - used)).toFixed(4));
+      }
+      if (odo === state.lastOdo && refill <= 0 && !fullRefill) return toast('Enter new odometer or refill', true);
+
+      btn.disabled = true; btn.textContent = 'Saving...';
+      try {
+        const data = await api('/events', { method: 'POST', body: JSON.stringify({ odo, refill, fullRefill, rate, amount, note: note || null }) });
+        state = data.state;
+        document.getElementById('inOdo').value = '';
+        document.getElementById('inNote').value = '';
+        document.getElementById('inAmt').value = '';
+        document.getElementById('inLit').value = '';
+        document.getElementById('inFull').checked = false;
+        switchTab('home');
+        render(true);
+        toast('Saved');
+      } catch (e) { toast(e.message, true); }
+      finally { btn.disabled = false; btn.textContent = 'Save Entry'; }
+    }
+
+    async function onTripClick() {
+      if (!state) return;
+      if (!state.activeTrip) {
+        try {
+          const data = await api('/trips/start', { method: 'POST', body: '{}' });
+          state = data.state; render(false); toast('Trip started');
+        } catch (e) { toast(e.message, true); }
+      } else {
+        document.getElementById('tripSheetDesc').textContent = `Started at ${state.activeTrip.startOdo} km (last ${state.lastOdo} km).`;
+        document.getElementById('tripEndOdo').value = state.lastOdo;
+        openSheet('tripSheet');
+      }
+    }
+
+    async function confirmEndTrip() {
+      try {
+        const data = await api('/trips/end', { method: 'POST', body: JSON.stringify({ odo: parseFloat(document.getElementById('tripEndOdo').value) }) });
+        state = data.state; closeSheet('tripSheet'); render(true); toast('Trip completed');
+      } catch (e) { toast(e.message, true); }
+    }
+
+    function calcEditFromAmt() {
+      const a = parseFloat(document.getElementById('eAmt').value), r = parseFloat(document.getElementById('eRate').value);
+      if (a > 0 && r > 0) document.getElementById('eRef').value = (a / r).toFixed(4);
+    }
+    function calcEditFromLit() {
+      const l = parseFloat(document.getElementById('eRef').value), r = parseFloat(document.getElementById('eRate').value);
+      if (l > 0 && r > 0) document.getElementById('eAmt').value = (l * r).toFixed(2);
+    }
+
+    function openEdit(id) {
+      const e = state.events.find(x => x.id === id);
+      if (!e) return;
+      document.getElementById('editId').value = e.id;
+      document.getElementById('editNum').textContent = e.id;
+      document.getElementById('eOdo').value = e.odo;
+      document.getElementById('eRef').value = e.refill;
+      document.getElementById('eAmt').value = e.amount ?? '';
+      document.getElementById('eRate').value = e.rate ?? '';
+      document.getElementById('eNote').value = e.note ?? '';
+      openSheet('editSheet');
+    }
+
+    async function saveEdit() {
+      const id = document.getElementById('editId').value;
+      try {
+        const data = await api(`/events/${id}`, {
+          method: 'PUT',
+          body: JSON.stringify({
+            odo: parseFloat(document.getElementById('eOdo').value),
+            refill: parseFloat(document.getElementById('eRef').value) || 0,
+            amount: document.getElementById('eAmt').value ? parseFloat(document.getElementById('eAmt').value) : null,
+            rate: document.getElementById('eRate').value ? parseFloat(document.getElementById('eRate').value) : null,
+            note: document.getElementById('eNote').value.trim() || null,
+          }),
+        });
+        state = data.state; closeSheet('editSheet'); render(true); toast('Updated');
+      } catch (e) { toast(e.message, true); }
+    }
+
+    function askDelete(id, odo) {
+      askConfirm(`Delete Entry #${id}?`, `Odo ${odo.toFixed(1)} km will be removed and tank recalculated.`, 'Delete', async () => {
+        try {
+          const data = await api(`/events/${id}`, { method: 'DELETE' });
+          state = data.state; render(true); toast('Deleted');
+        } catch (e) { toast(e.message, true); }
+      });
+    }
+
+    function setReach(km) { document.getElementById('reachKm').value = km; checkReach(); }
+    function checkReach() {
+      if (!state) return;
+      const km = parseFloat(document.getElementById('reachKm').value);
+      const out = document.getElementById('reachResult');
+      if (!Number.isFinite(km) || km <= 0) { out.style.display = 'none'; return; }
+      const needKm = km * (document.getElementById('reachRound').checked ? 2 : 1);
+      const safeLeft = state.insights.usableRangeKm - needKm;
+      const totalLeft = state.insights.estimatedRangeKm - needKm;
+      out.style.display = 'flex';
+      if (safeLeft >= 0) {
+        out.className = 'reach-res ok num';
+        out.innerHTML = `<span>✓ Safe for ${needKm} km</span><span>+${safeLeft.toFixed(0)} km spare</span>`;
+      } else if (totalLeft >= 0) {
+        out.className = 'reach-res warn num';
+        out.innerHTML = `<span>⚠ Enters reserve on ${needKm} km</span><span>${totalLeft.toFixed(0)} km left</span>`;
+      } else {
+        const extraCost = Math.ceil(((Math.abs(safeLeft) / state.currentMileage) * state.setup.petrolRate) / 10) * 10;
+        out.className = 'reach-res warn num';
+        out.innerHTML = `<span>✕ Short by ${Math.abs(totalLeft).toFixed(0)} km</span><span>Fill ~₹${extraCost}</span>`;
+      }
+    }
+
+    async function saveConfig() {
+      setCare({
+        airOdo: parseFloat(document.getElementById('cfgAir').value) || null,
+        brakeOdo: parseFloat(document.getElementById('cfgBrake').value) || null,
+      });
+      try {
+        const data = await api('/config', {
+          method: 'PUT',
+          body: JSON.stringify({
+            tankCapacity: parseFloat(document.getElementById('cfgTank').value),
+            reserve: parseFloat(document.getElementById('cfgRes').value),
+            initialMileage: parseFloat(document.getElementById('cfgMil').value),
+            petrolRate: parseFloat(document.getElementById('cfgRate').value),
+            serviceOdo: parseFloat(document.getElementById('cfgSvc').value),
+          }),
+        });
+        state = data.state; render(true); toast('Settings saved');
+      } catch (e) { toast(e.message, true); }
+    }
+
+    function exportJson() {
+      if (!state) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+      a.download = `rayfuel_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    }
+
+    // Pull-to-refresh
+    let ptrStartY = 0, ptrPulling = false;
+    window.addEventListener('touchstart', (ev) => {
+      if (window.scrollY <= 0 && ev.touches.length === 1) { ptrStartY = ev.touches[0].clientY; ptrPulling = true; }
+      else ptrPulling = false;
+    }, { passive: true });
+    window.addEventListener('touchmove', (ev) => {
+      if (!ptrPulling) return;
+      const dy = ev.touches[0].clientY - ptrStartY;
+      if (dy > 12 && window.scrollY <= 0) {
+        const ptr = document.getElementById('ptr');
+        ptr.classList.add('pulling');
+        ptr.style.height = Math.min(46, Math.round(dy * 0.45)) + 'px';
+        document.getElementById('ptrText').textContent = dy > 78 ? 'Release to sync' : 'Pull to refresh';
+      }
+    }, { passive: true });
+    window.addEventListener('touchend', async () => {
+      if (!ptrPulling) return;
+      ptrPulling = false;
+      const ptr = document.getElementById('ptr');
+      if (parseInt(ptr.style.height || '0', 10) >= 34) {
+        ptr.classList.remove('pulling'); ptr.classList.add('refreshing');
+        document.getElementById('ptrText').textContent = 'Syncing...';
+        await loadState(true);
+      } else { ptr.classList.remove('pulling'); ptr.style.height = ''; }
+    });
+
+    window.addEventListener('resize', () => { if (state) drawChart(false); });
+    const initTab = new URLSearchParams(location.search).get('tab');
+    if (initTab && ['home', 'log', 'insights', 'settings'].includes(initTab)) switchTab(initTab);
+    loadState();
+
+    // LeetCode-style gentle Christmas snowfall
+    (function initSnow() {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const sc = document.getElementById('snowCanvas');
+      if (!sc) return;
+      const sctx = sc.getContext('2d');
+      let sw = 0, sh = 0, dpr = 1;
+      function resizeSnow() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        sw = window.innerWidth; sh = window.innerHeight;
+        sc.width = sw * dpr; sc.height = sh * dpr;
+        sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resizeSnow();
+      window.addEventListener('resize', resizeSnow);
+
+      const count = sw < 600 ? 44 : 68;
+      const flakes = Array.from({ length: count }, () => ({
+        x: Math.random() * sw,
+        y: Math.random() * sh,
+        r: 1.4 + Math.random() * 2.6,
+        vy: 0.45 + Math.random() * 0.9,
+        sway: 0.25 + Math.random() * 0.55,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.42 + Math.random() * 0.48,
+        crystal: Math.random() > 0.72,
+      }));
+
+      let tick = 0;
+      function drawSnow() {
+        tick += 0.015;
+        sctx.clearRect(0, 0, sw, sh);
+        for (const f of flakes) {
+          f.y += f.vy;
+          f.x += Math.sin(tick + f.phase) * f.sway;
+          if (f.y > sh + 8) { f.y = -8; f.x = Math.random() * sw; }
+          if (f.x > sw + 8) f.x = -8;
+          if (f.x < -8) f.x = sw + 8;
+
+          const isDarkSnow = document.documentElement.classList.contains('dark');
+          sctx.save();
+          sctx.globalAlpha = f.alpha;
+          if (f.crystal) {
+            sctx.strokeStyle = isDarkSnow ? 'rgba(210, 232, 255, 0.85)' : 'rgba(130, 178, 228, 0.85)';
+            sctx.lineWidth = 1.1;
+            const arm = f.r * 1.45;
+            for (let a = 0; a < 3; a++) {
+              const ang = (a * Math.PI) / 3 + tick * 0.35;
+              const dx = Math.cos(ang) * arm, dy = Math.sin(ang) * arm;
+              sctx.beginPath();
+              sctx.moveTo(f.x - dx, f.y - dy);
+              sctx.lineTo(f.x + dx, f.y + dy);
+              sctx.stroke();
+            }
+          } else {
+            sctx.fillStyle = 'rgba(145, 190, 235, 0.55)';
+            sctx.beginPath();
+            sctx.arc(f.x, f.y, f.r + 0.8, 0, Math.PI * 2);
+            sctx.fill();
+            sctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+            sctx.beginPath();
+            sctx.arc(f.x, f.y, f.r * 0.72, 0, Math.PI * 2);
+            sctx.fill();
+          }
+          sctx.restore();
+        }
+        requestAnimationFrame(drawSnow);
+      }
+      requestAnimationFrame(drawSnow);
+    })();
+  </script>
+</body>
+</html>
