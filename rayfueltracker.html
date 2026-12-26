@@ -149,6 +149,27 @@
     .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
     .dot.off { background: var(--red); }
 
+    .mileage-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 10px; border-radius: 999px;
+      background: var(--stone); color: var(--charcoal);
+      font-size: 11.5px; font-weight: 800; letter-spacing: -0.01em;
+      cursor: pointer; border: none;
+      transition: transform 0.15s var(--spring), background 0.15s;
+    }
+    .mileage-badge:active { transform: scale(0.95); }
+    .mileage-badge.calibrated { background: #E8F7EE; color: #166534; }
+    .mileage-badge .mb-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--amber); flex-shrink: 0;
+    }
+    .mileage-badge.calibrated .mb-dot { background: var(--green); }
+    html.dark .mileage-badge {
+      background: #1D1D24; color: #F4F4F5; border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    html.dark .mileage-badge.calibrated {
+      background: rgba(31, 138, 76, 0.18); color: #4ADE80; border-color: rgba(74, 222, 128, 0.28);
+    }
+
     .icon-sq-btn {
       width: 42px; height: 42px; border-radius: 14px;
       border: none; background: var(--stone); color: var(--charcoal);
@@ -483,6 +504,10 @@
       <header class="topbar">
         <div class="brand">
           <span class="brand-title">Ray Fuel</span>
+          <button id="mileageBadge" class="mileage-badge num" onclick="switchTab('insights')" title="Current mileage (tap for Insights)">
+            <span class="mb-dot"></span>
+            <span id="mileageBadgeText">Est · 30.6 km/L</span>
+          </button>
         </div>
 
         <div style="display:flex;align-items:center;gap:8px;">
@@ -1175,6 +1200,15 @@
       document.getElementById('gaugeReserve').style.left = `${(s.setup.reserve / cap) * 100}%`;
       document.getElementById('gaugeCap').textContent = `${cap.toFixed(1)}L`;
       document.getElementById('heroMilTag').textContent = `${s.currentMileage.toFixed(1)} km/L`;
+      const isCalibrated = (s.events || []).some((e) => e.measuredMileage !== null && e.measuredMileage !== undefined);
+      const mb = document.getElementById('mileageBadge');
+      const mbTxt = document.getElementById('mileageBadgeText');
+      if (mb && mbTxt) {
+        mb.classList.toggle('calibrated', isCalibrated);
+        mbTxt.textContent = isCalibrated
+          ? `${s.currentMileage.toFixed(1)} km/L`
+          : `Est · ${s.currentMileage.toFixed(1)} km/L`;
+      }
       document.getElementById('heroRateTag').textContent = `₹${s.setup.petrolRate} / L`;
       document.getElementById('lastOdoTag').textContent = `Last: ${s.lastOdo} km`;
       document.getElementById('inRate').value = s.setup.petrolRate;
