@@ -1083,7 +1083,11 @@
       const used = dist / state.currentMileage;
       const isFull = mode === 'refill' && document.getElementById('inFull').checked;
       let ref = mode === 'refill' ? (parseFloat(document.getElementById('inLit').value) || 0) : 0;
-      if (mode === 'refill' && isFull && ref === 0) ref = Math.max(0, cap - Math.max(0, state.fuel - used));
+      if (mode === 'refill' && isFull && ref <= 0) {
+        box.innerHTML = '<span style="grid-column:1/-1;color:var(--amber);">Enter actual ₹ or liters filled at bunk for Full Tank</span>';
+        saveBtn.disabled = true;
+        return;
+      }
       if (ref < 0 || (dist === 0 && ref === 0 && !isFull)) {
         box.innerHTML = '<span style="grid-column:1/-1;color:var(--amber);">Increase odometer or add petrol refill</span>';
         saveBtn.disabled = true;
@@ -1563,9 +1567,8 @@
       const fullRefill = mode === 'refill' ? document.getElementById('inFull').checked : false;
 
       if (!Number.isFinite(odo) || odo < state.lastOdo) return toast(`Odo must be ≥ ${state.lastOdo} km`, true);
-      if (mode === 'refill' && fullRefill && refill === 0) {
-        const used = (odo - state.lastOdo) / state.currentMileage;
-        refill = Number(Math.max(0, state.setup.tankCapacity - Math.max(0, state.fuel - used)).toFixed(4));
+      if (mode === 'refill' && fullRefill && refill <= 0) {
+        return toast('Enter actual ₹ or liters filled at bunk for Full Tank', true);
       }
       if (odo === state.lastOdo && refill <= 0 && !fullRefill) return toast('Enter new odometer or refill', true);
 
